@@ -199,6 +199,14 @@ app.put("/api/content", authMiddleware, async (req, res) => {
       },
       type: "main",
     };
+    delete updated._id;
+    if (req.body.hero) {
+      const hero = { ...(existing?.hero || {}), ...req.body.hero };
+      const interval = Number(hero.bannerSlider?.intervalMs ?? 5000);
+      hero.mode = hero.mode === "banners" ? "banners" : "hero";
+      hero.bannerSlider = { autoplay: hero.bannerSlider?.autoplay !== false, intervalMs: Number.isFinite(interval) ? Math.min(30000, Math.max(2000, interval)) : 5000 };
+      updated.hero = hero;
+    }
     if (existing) {
       await db
         .collection("siteSettings")
